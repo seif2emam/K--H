@@ -203,7 +203,7 @@ document.getElementById('veil').addEventListener('click',function(){var v=this;s
       <button class="btn p send" type="submit">Send confirmation</button>
       <p id="msg" style="min-height:18px;margin-top:8px;font:500 14px 'Jost',sans-serif;color:#a0522d"></p>
     </form>
-    <div class="done"><p class="sc" id="d1"></p><p id="d2" style="margin-top:6px;font-size:18px"></p></div>
+    <div class="done"><p class="sc" id="d1"></p><p id="d2" style="margin-top:6px;font-size:18px"></p><p id="d3" style="margin-top:14px;font:500 13px 'Jost',sans-serif;color:#8d7667"></p></div>
   </div>
 </section>
 
@@ -485,8 +485,8 @@ var $=function(s){return document.querySelector(s)},$$=function(s){return [].sli
 /* Optional: put a WhatsApp number (country code, digits only) to receive RSVPs, e.g. "201000000000" */
 var WA="";
 
-/* >>> Write here the email that should receive the replies, e.g. "name@gmail.com" <<< */
-var EMAIL="siefkoka2016@gmail.com";
+/* >>> Paste here the Web app URL from Google Apps Script (it ends with /exec) <<< */
+var SCRIPT_URL="https://script.google.com/macros/s/AKfycbxS7g5bKXdQq4eOEMAEaJmji3C6VGAk6bLGknVJraxob0gokThwm68GV6tCNjsJec9f/exec";
 
 /* ---------- music ---------- */
 var audio=new Audio();audio.preload='none';audio.src='sounds/WhatsApp_Audio.mp3';audio.loop=true;audio.volume=.5;
@@ -526,26 +526,21 @@ $('#f').addEventListener('submit',function(e){e.preventDefault();
  if(WA){var t=a==='yes'?('Hello, this is '+n+'. I will be happy to attend. Number of guests: '+g+'.'):('Hello, this is '+n+". Unfortunately I won't be able to attend.");
   if(!hand&&$('#nt').value.trim())t+='\nMy message: '+$('#nt').value.trim();
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank')}
- var first=n.split(' ')[0],btn=$('.send'),note=$('#nt').value.trim();
- function done(){$('#d1').textContent=a==='yes'?'See you there, '+first:'Thank you';
-  $('#d2').textContent=a==='yes'?'Your attendance is confirmed.':'You will be missed.';
-  $('.fm').classList.add('sent')}
- function fail(why){btn.disabled=false;btn.textContent='Send confirmation';$('#msg').textContent='Sorry, your reply was not sent. Please try again.'+(typeof why==='string'?' ('+why+')':'')}
- if(!EMAIL){if(WA)done();else fail();return}
- var data={_subject:'KAMEL&HABIBA - RSVP: '+n,_template:'table',Name:n,Attending:a==='yes'?'Yes':'No',Guests:a==='yes'?g:'0',Message:hand?(drew?'Handwritten (attached image)':''):note};
- function post(body,headers){
-  headers.Accept='application/json';
-  fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:headers,body:body})
-   .then(function(res){return res.json()})
-   .then(function(j){if(String(j.success)==='true')done();else fail(j.message)})
-   .catch(fail)}
- btn.disabled=true;btn.textContent='Sending\u2026';$('#msg').textContent='';
- if(hand&&drew){
-  var c=document.createElement('canvas'),x=c.getContext('2d');c.width=cv.width;c.height=cv.height;
-  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0);
-  c.toBlob(function(blob){var fd=new FormData();for(var k in data)fd.append(k,data[k]);
-   fd.append('attachment',blob,'message.png');post(fd,{})},'image/png')
- }else post(JSON.stringify(data),{'Content-Type':'application/json'})});
+ var first=n.split(' ')[0],fm=$('.fm'),status=$('#d3');
+ function fail(){fm.classList.remove('sent');$('#msg').textContent='Sorry, your reply was not sent. Please try again.'}
+ if(!SCRIPT_URL){if(!WA){fail();return}}
+ var draw='';
+ if(hand&&drew){var c=document.createElement('canvas'),x=c.getContext('2d');c.width=cv.width;c.height=cv.height;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0);draw=c.toDataURL('image/png')}
+ /* show the thank-you at once, send in the background */
+ $('#d1').textContent=a==='yes'?'See you there, '+first:'Thank you';
+ $('#d2').textContent=a==='yes'?'We are so happy you are coming.':'You will be missed.';
+ status.textContent=SCRIPT_URL?'Sending your reply\u2026':'';$('#msg').textContent='';fm.classList.add('sent');
+ if(!SCRIPT_URL)return;
+ fetch(SCRIPT_URL,{method:'POST',keepalive:!draw,body:JSON.stringify({name:n,attending:a,guests:g,message:hand?'':$('#nt').value.trim(),drawing:draw})})
+  .then(function(res){return res.json()})
+  .then(function(j){if(j.success)status.textContent='\u2713 Your reply has been delivered';else fail()})
+  .catch(fail)});
 
 /* ---------- the veil (white lace lifts from the centre) ---------- */
 var veilEl=$('#veil'),root=document.documentElement,
