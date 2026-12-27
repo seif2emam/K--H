@@ -129,7 +129,7 @@ textarea.fld{height:100px;resize:none}
 document.getElementById('veil').addEventListener('click',function(){var v=this;setTimeout(function(){
  if(document.body.classList.contains('revealed'))return;
  v.style.display='none';document.body.classList.remove('lock');document.body.classList.add('revealed');
- var f=document.querySelectorAll('.fx');for(var i=0;i<f.length;i++)f[i].classList.add('in')},v.classList.contains('opening')?6000:300)});
+ var f=document.querySelectorAll('.fx');for(var i=0;i<f.length;i++)f[i].classList.add('in')},v.classList.contains('opening')?10000:300)});
 </script>
 
 <button id="mu" class="off" type="button" aria-label="Toggle music">&#9835;</button>
@@ -279,7 +279,7 @@ document.getElementById('veil').addEventListener('click',function(){var v=this;s
                     // idle | opening | done
                     this.e = 0;
                     this.t0 = 0;
-                    this.duration = opts.reduced ? 800 : 3800;
+                    this.duration = opts.reduced ? 4000 : 7000;
                     this.mouse = [0, 0];
                     this.mouseT = [0, 0];
                     this.particles = [];
@@ -555,7 +555,7 @@ veilEl.addEventListener('click',openVeil);
 veilEl.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
 
 function glide(after){
- var root=document.documentElement,SP=150,IDLE=2500,run=false,done=false,pos=0,t0=0,tp=0,idle=0,st=0;
+ var root=document.documentElement,SP=70,IDLE=2500,run=false,done=false,pos=0,t0=0,tp=0,idle=0,st=0;
  function maxY(){return Math.max(root.scrollHeight,document.body.scrollHeight)-innerHeight}
  function cy(){return window.pageYOffset||root.scrollTop||0}
  function busy(){var x=document.activeElement;return !!x&&/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)}
