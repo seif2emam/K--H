@@ -530,14 +530,14 @@ $('#f').addEventListener('submit',function(e){e.preventDefault();
  function done(){$('#d1').textContent=a==='yes'?'See you there, '+first:'Thank you';
   $('#d2').textContent=a==='yes'?'Your attendance is confirmed.':'You will be missed.';
   $('.fm').classList.add('sent')}
- function fail(){btn.disabled=false;btn.textContent='Send confirmation';$('#msg').textContent='Sorry, your reply was not sent. Please try again.'}
+ function fail(why){btn.disabled=false;btn.textContent='Send confirmation';$('#msg').textContent='Sorry, your reply was not sent. Please try again.'+(typeof why==='string'?' ('+why+')':'')}
  if(!EMAIL){if(WA)done();else fail();return}
  var data={_subject:'Wedding RSVP: '+n,_template:'table',Name:n,Attending:a==='yes'?'Yes':'No',Guests:a==='yes'?g:'0',Message:hand?(drew?'Handwritten (attached image)':''):note};
  function post(body,headers){
   headers.Accept='application/json';
   fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:headers,body:body})
    .then(function(res){return res.json()})
-   .then(function(j){if(String(j.success)==='true')done();else fail()})
+   .then(function(j){if(String(j.success)==='true')done();else fail(j.message)})
    .catch(fail)}
  btn.disabled=true;btn.textContent='Sending\u2026';$('#msg').textContent='';
  if(hand&&drew){
