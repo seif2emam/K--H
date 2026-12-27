@@ -129,7 +129,7 @@ textarea.fld{height:100px;resize:none}
 document.getElementById('veil').addEventListener('click',function(){var v=this;setTimeout(function(){
  if(document.body.classList.contains('revealed'))return;
  v.style.display='none';document.body.classList.remove('lock');document.body.classList.add('revealed');
- var f=document.querySelectorAll('.fx');for(var i=0;i<f.length;i++)f[i].classList.add('in')},v.classList.contains('opening')?10000:300)});
+ var f=document.querySelectorAll('.fx');for(var i=0;i<f.length;i++)f[i].classList.add('in')},v.classList.contains('opening')?12000:300)});
 </script>
 
 <button id="mu" class="off" type="button" aria-label="Toggle music">&#9835;</button>
@@ -279,7 +279,7 @@ document.getElementById('veil').addEventListener('click',function(){var v=this;s
                     // idle | opening | done
                     this.e = 0;
                     this.t0 = 0;
-                    this.duration = opts.reduced ? 4000 : 7000;
+                    this.duration = opts.reduced ? 7000 : 9000;
                     this.mouse = [0, 0];
                     this.mouseT = [0, 0];
                     this.particles = [];
@@ -434,8 +434,8 @@ document.getElementById('veil').addEventListener('click',function(){var v=this;s
                     var self = this;
                     if (this.state === 'opening') {
                         var t = Math.min(1, (now - this.t0) / this.duration);
-                        this.e = -(Math.cos(Math.PI * t) - 1) / 2;
-                        // easeInOutSine
+                        this.e = t;
+                        // steady speed, so the lift is not rushed in the middle
                         this.onProgress(this.e);
                         if (this.e > 0.02 && this.e < 0.98 && !this.fallback)
                             this._spawn(this.e);
