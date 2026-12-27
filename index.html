@@ -22,7 +22,7 @@ body.lock{overflow:hidden;height:100%}
 #veil.gone{display:none}body.revealed #veil{pointer-events:none}
 #veil-canvas,#veil #dust{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;border-radius:0;background:none}
 #veil #dust{pointer-events:none}
-#veil-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.55rem;background:none;border:0;cursor:pointer;color:var(--brown);font:inherit;padding:2rem;transition:opacity .9s ease,transform 1.4s var(--ease);animation:float 6s ease-in-out infinite}
+#veil-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.55rem;background:none;border:0;cursor:pointer;color:var(--brown);font:inherit;padding:2rem;transition:opacity .35s ease,transform .5s var(--ease);animation:float 6s ease-in-out infinite}
 @keyframes float{0%,100%{translate:0 -4px}50%{translate:0 5px}}
 #veil.opening #veil-open{opacity:0;transform:translate(-50%,-62%) scale(1.04);pointer-events:none}
 .veil-mono{width:clamp(70px,9vw,96px);height:auto;opacity:.92;margin-bottom:.4rem;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
@@ -129,7 +129,7 @@ textarea.fld{height:100px;resize:none}
 document.getElementById('veil').addEventListener('click',function(){var v=this;setTimeout(function(){
  if(document.body.classList.contains('revealed'))return;
  v.style.display='none';document.body.classList.remove('lock');document.body.classList.add('revealed');
- var f=document.querySelectorAll('.fx');for(var i=0;i<f.length;i++)f[i].classList.add('in')},v.classList.contains('opening')?8000:300)});
+ var f=document.querySelectorAll('.fx');for(var i=0;i<f.length;i++)f[i].classList.add('in')},v.classList.contains('opening')?3000:300)});
 </script>
 
 <button id="mu" class="off" type="button" aria-label="Toggle music">&#9835;</button>
@@ -279,7 +279,7 @@ document.getElementById('veil').addEventListener('click',function(){var v=this;s
                     // idle | opening | done
                     this.e = 0;
                     this.t0 = 0;
-                    this.duration = opts.reduced ? 1600 : 6200;
+                    this.duration = opts.reduced ? 800 : 1800;
                     this.mouse = [0, 0];
                     this.mouseT = [0, 0];
                     this.particles = [];
@@ -342,7 +342,7 @@ document.getElementById('veil').addEventListener('click',function(){var v=this;s
                 ;
 
                 Veil.prototype._resize = function() {
-                    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                    var dpr = Math.min(window.devicePixelRatio || 1, 1);
                     var w = Math.max(1, Math.floor(window.innerWidth * dpr))
                       , h = Math.max(1, Math.floor(window.innerHeight * dpr));
                     this.canvas.width = w;
@@ -489,7 +489,7 @@ var WA="";
 var EMAIL="siefkoka2016@gmail.com";
 
 /* ---------- music ---------- */
-var audio=new Audio('sounds/WhatsApp_Audio.mp3');audio.loop=true;audio.volume=.5;
+var audio=new Audio();audio.preload='none';audio.src='sounds/WhatsApp_Audio.mp3';audio.loop=true;audio.volume=.5;
 function sync(){$('#mu').classList.toggle('off',audio.paused)}
 audio.addEventListener('play',sync);audio.addEventListener('pause',sync);
 $('#mu').addEventListener('click',function(){if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}});
@@ -532,7 +532,7 @@ $('#f').addEventListener('submit',function(e){e.preventDefault();
   $('.fm').classList.add('sent')}
  function fail(why){btn.disabled=false;btn.textContent='Send confirmation';$('#msg').textContent='Sorry, your reply was not sent. Please try again.'+(typeof why==='string'?' ('+why+')':'')}
  if(!EMAIL){if(WA)done();else fail();return}
- var data={_subject:'Wedding RSVP: '+n,_template:'table',Name:n,Attending:a==='yes'?'Yes':'No',Guests:a==='yes'?g:'0',Message:hand?(drew?'Handwritten (attached image)':''):note};
+ var data={_subject:'KAMEL&HABIBA - RSVP: '+n,_template:'table',Name:n,Attending:a==='yes'?'Yes':'No',Guests:a==='yes'?g:'0',Message:hand?(drew?'Handwritten (attached image)':''):note};
  function post(body,headers){
   headers.Accept='application/json';
   fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:headers,body:body})
@@ -552,7 +552,7 @@ var veilEl=$('#veil'),root=document.documentElement,
     reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 var veil=new window.Veil({root:veilEl,canvas:$('#veil-canvas'),dust:$('#dust'),reduced:reduced,
  onProgress:function(e){root.style.setProperty('--reveal',e.toFixed(4))},
- onDone:function(){document.body.classList.remove('lock');document.body.classList.add('revealed');window.scrollTo(0,0);glide(1500)}});
+ onDone:function(){document.body.classList.remove('lock');document.body.classList.add('revealed');window.scrollTo(0,0);glide(2500)}});
 root.style.setProperty('--reveal','0');
 function openVeil(){if(veilEl.classList.contains('opening'))return;veil.open();audio.play().catch(function(){})}
 $('#veil-open').addEventListener('click',openVeil);
